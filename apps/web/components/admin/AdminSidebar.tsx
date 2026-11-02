@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
   LayoutDashboard, Car, Users, BarChart3,
-  BookOpen, LogOut, ChevronLeft, ChevronRight, X,
+  BookOpen, LogOut, ChevronLeft, ChevronRight, X, CreditCard,
 } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { cn } from '@/lib/utils'
@@ -22,6 +22,7 @@ const NAV = [
   { href: '/admin/dashboard', label: 'Dashboard', Icon: LayoutDashboard, exact: true },
   { href: '/admin/dashboard/inventory', label: 'Inventory', Icon: Car },
   { href: '/admin/dashboard/leads', label: 'Leads', Icon: Users },
+  { href: '/admin/dashboard/payments', label: 'Payments', Icon: CreditCard },
   { href: '/admin/dashboard/analytics', label: 'Analytics', Icon: BarChart3 },
   { href: '/admin/dashboard/blog', label: 'Blog', Icon: BookOpen },
 ]

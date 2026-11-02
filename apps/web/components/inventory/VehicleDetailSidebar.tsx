@@ -1,13 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageCircle, Eye, RefreshCcw, FileDown, Heart } from 'lucide-react'
+import { MessageCircle, Eye, RefreshCcw, FileDown, Heart, CreditCard, ShieldCheck } from 'lucide-react'
 import type { Vehicle } from '@eleniyan/types'
 import { formatPrice, getWhatsAppLink } from '@/lib/utils'
 import { WHATSAPP_NUMBER } from '@/lib/constants'
 import Button from '@/components/ui/Button'
 import RequestViewingModal from '@/components/forms/RequestViewingModal'
 import TradeInModal from '@/components/forms/TradeInModal'
+import CheckoutModal from '@/components/checkout/CheckoutModal'
 import { useWishlist } from '@/lib/WishlistContext'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
@@ -19,6 +20,7 @@ interface VehicleDetailSidebarProps {
 export default function VehicleDetailSidebar({ vehicle }: VehicleDetailSidebarProps) {
   const [viewingOpen, setViewingOpen] = useState(false)
   const [tradeInOpen, setTradeInOpen] = useState(false)
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const { toggle, inList, openDrawer } = useWishlist()
 
   const saved = inList(vehicle.id)
@@ -57,6 +59,17 @@ export default function VehicleDetailSidebar({ vehicle }: VehicleDetailSidebarPr
           <p className="text-xs text-gray-400 mb-5">Contact us for final quote & financing options.</p>
 
           <div className="space-y-3">
+
+            {/* Reserve / Pay */}
+            {vehicle.isAvailable && (
+              <button
+                onClick={() => setCheckoutOpen(true)}
+                className="w-full flex items-center justify-center gap-2 bg-gold hover:bg-gold-light text-navy font-bold text-sm uppercase tracking-wide py-3.5 px-6 rounded-sm transition-all hover:shadow-gold"
+              >
+                <CreditCard className="w-4 h-4" aria-hidden="true" />
+                Reserve This Vehicle
+              </button>
+            )}
 
             {/* Save to Wishlist */}
             <button

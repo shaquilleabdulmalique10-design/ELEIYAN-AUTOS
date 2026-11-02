@@ -120,3 +120,37 @@ export async function subscribeNewsletter(email: string): Promise<{ message: str
     body: JSON.stringify({ email }),
   })
 }
+
+// ─── Payments ─────────────────────────────────────────────────────────────────
+
+export interface Payment {
+  id: string; reference: string; amount: number; currency: string
+  status: 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUNDED' | 'ABANDONED'
+  channel: string | null; customerEmail: string; customerName: string | null
+  customerPhone: string | null; vehicleId: string | null; vehicleTitle: string | null
+  paystackId: string | null; paidAt: string | null; createdAt: string
+}
+
+export async function initializePayment(data: {
+  email: string; name: string; phone: string; amount: number
+  vehicleId?: string; vehicleTitle?: string; callbackUrl?: string
+}): Promise<{ authorization_url: string; access_code: string; reference: string }> {
+  return fetcher('/api/payments/initialize', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export async function verifyPayment(reference: string): Promise<{ status: string; payment: Payment }> {
+  return fetcher(`/api/payments/verify/${reference}`)
+}
+
+export async function getPayments(params: Record<string, string>, token: string): Promise<{ data: Payment[]; total: number; page: number; totalPages: number }> {
+  const qs = new URLSearchParams(params).toString()
+  return fetcher(`/api/payments?${qs}`, { headers: { Authorization: `Bearer ${token}` } })
+}
+
+export async function reverifyPayment(id: string, token: string): Promise<Payment> {
+  return fetcher(`/api/payments/${id}/reverify`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+}
+
+export async function refundPayment(id: string, token: string): Promise<Payment> {
+  return fetcher(`/api/payments/${id}/refund`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+}
