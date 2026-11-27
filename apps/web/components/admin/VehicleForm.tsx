@@ -74,10 +74,10 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
     try {
       const uploaded: string[] = []
       for (const file of files) {
-        // Get signed params from our API
-        const { uploadUrl, fileUrl, cloudinaryParams } = await getUploadUrl(file.name, file.type, token)
+        // 1. Get signed params from our API
+        const { uploadUrl, cloudinaryParams } = await getUploadUrl(file.name, file.type, token)
 
-        // Upload directly to Cloudinary using signed params
+        // 2. Upload directly to Cloudinary
         const formData = new FormData()
         formData.append('file', file)
         formData.append('api_key', cloudinaryParams.api_key)
@@ -91,18 +91,21 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
           body: formData,
         })
 
+        const result = await uploadRes.json()
+
         if (!uploadRes.ok) {
-          const err = await uploadRes.json()
-          throw new Error(err.error?.message || 'Upload failed')
+          throw new Error(result?.error?.message || `Upload failed (${uploadRes.status})`)
         }
 
-        const result = await uploadRes.json()
+        // Use secure_url returned by Cloudinary (most reliable URL)
         uploaded.push(result.secure_url)
       }
       setImages((prev) => [...prev, ...uploaded])
-      toast.success(`${uploaded.length} image(s) uploaded`)
+      toast.success(`${uploaded.length} image${uploaded.length > 1 ? 's' : ''} uploaded`)
     } catch (err) {
-      toast.error(`Upload failed: ${(err as Error).message}`)
+      const msg = err instanceof Error ? err.message : 'Upload failed'
+      toast.error(msg)
+      console.error('Upload error:', err)
     } finally {
       setUploading(false)
     }
