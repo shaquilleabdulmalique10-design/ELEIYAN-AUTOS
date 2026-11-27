@@ -74,31 +74,24 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
     try {
       const uploaded: string[] = []
       for (const file of files) {
-        // 1. Get signed params from our API
-        const { uploadUrl, cloudinaryParams } = await getUploadUrl(file.name, file.type, token)
-
-        // 2. Upload directly to Cloudinary
+        // Send file directly to our API — it handles Cloudinary upload server-side
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('api_key', cloudinaryParams.api_key)
-        formData.append('timestamp', String(cloudinaryParams.timestamp))
-        formData.append('signature', cloudinaryParams.signature)
-        formData.append('public_id', cloudinaryParams.public_id)
-        formData.append('folder', cloudinaryParams.folder)
 
-        const uploadRes = await fetch(uploadUrl, {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+        const res = await fetch(`${API_URL}/api/uploads/image`, {
           method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
           body: formData,
         })
 
-        const result = await uploadRes.json()
+        const result = await res.json()
 
-        if (!uploadRes.ok) {
-          throw new Error(result?.error?.message || `Upload failed (${uploadRes.status})`)
+        if (!res.ok) {
+          throw new Error(result?.message || `Upload failed (${res.status})`)
         }
 
-        // Use secure_url returned by Cloudinary (most reliable URL)
-        uploaded.push(result.secure_url)
+        uploaded.push(result.fileUrl || result.url)
       }
       setImages((prev) => [...prev, ...uploaded])
       toast.success(`${uploaded.length} image${uploaded.length > 1 ? 's' : ''} uploaded`)
