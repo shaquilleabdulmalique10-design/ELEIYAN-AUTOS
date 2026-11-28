@@ -46,8 +46,13 @@ interface VehicleFormProps {
 
 export default function VehicleForm({ vehicle }: VehicleFormProps) {
   const router = useRouter()
-  const { data: session } = useSession()
+  const { data: session, status } = useSession()
   const token = (session?.user as { accessToken?: string })?.accessToken || ''
+
+  // Debug: log token status to browser console
+  if (typeof window !== 'undefined') {
+    console.log('Session status:', status, '| Token present:', !!token, '| Token start:', token?.slice(0, 20))
+  }
 
   const [images, setImages] = useState<string[]>(vehicle?.images || [])
   const [features, setFeatures] = useState<string[]>(vehicle?.features || [])
@@ -117,7 +122,8 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
   const onSubmit = async (data: FormData) => {
     try {
       if (!token) {
-        toast.error('Session expired. Please sign out and sign back in.')
+        toast.error('Session expired — please sign out and sign in again')
+        console.error('Token is empty! Session:', session)
         return
       }
       const payload = {
@@ -127,6 +133,7 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
         features,
         gallery360: vehicle?.gallery360 || [],
       }
+      console.log('Submitting vehicle payload:', payload)
       if (vehicle) {
         await updateVehicle(vehicle.id, payload, token)
         toast.success('Vehicle updated')
@@ -136,9 +143,9 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
       }
       router.push('/admin/dashboard/inventory')
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to save vehicle'
-      toast.error(msg)
-      console.error('Save vehicle error:', err)
+      const msg = err instanceof Error ? err.message : 'Unknown error'
+      toast.error(`Save failed: ${msg}`)
+      console.error('Vehicle save error:', err)
     }
   }
 
