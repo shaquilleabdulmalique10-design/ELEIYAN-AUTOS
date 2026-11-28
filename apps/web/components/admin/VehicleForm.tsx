@@ -128,10 +128,22 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
       }
       const payload = {
         ...data,
-        price: Math.round(data.price * 100),
+        price: Math.round(Number(data.price) * 100),
+        mileage: Math.round(Number(data.mileage)),
+        year: Math.round(Number(data.year)),
         images,
         features,
         gallery360: vehicle?.gallery360 || [],
+      }
+
+      // Validate numbers before sending
+      if (isNaN(payload.price) || payload.price <= 0) {
+        toast.error('Please enter a valid price (numbers only, no commas)')
+        return
+      }
+      if (isNaN(payload.mileage) || payload.mileage < 0) {
+        toast.error('Please enter a valid mileage')
+        return
       }
       console.log('Submitting vehicle payload:', payload)
       if (vehicle) {
