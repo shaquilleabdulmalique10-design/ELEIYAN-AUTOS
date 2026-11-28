@@ -15,8 +15,8 @@ async function fetcher<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
   })
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ message: 'Request failed' }))
-    throw new Error(error.message || `HTTP ${res.status}`)
+    const error = await res.json().catch(() => ({ message: `HTTP ${res.status}` }))
+    throw new Error(error.message || error.error || `HTTP ${res.status}`)
   }
   return res.json()
 }

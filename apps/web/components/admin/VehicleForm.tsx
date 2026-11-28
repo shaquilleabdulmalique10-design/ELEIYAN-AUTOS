@@ -116,6 +116,10 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
 
   const onSubmit = async (data: FormData) => {
     try {
+      if (!token) {
+        toast.error('Session expired. Please sign out and sign back in.')
+        return
+      }
       const payload = {
         ...data,
         price: Math.round(data.price * 100),
@@ -131,8 +135,10 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
         toast.success('Vehicle added to inventory')
       }
       router.push('/admin/dashboard/inventory')
-    } catch {
-      toast.error('Failed to save vehicle. Please try again.')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to save vehicle'
+      toast.error(msg)
+      console.error('Save vehicle error:', err)
     }
   }
 
