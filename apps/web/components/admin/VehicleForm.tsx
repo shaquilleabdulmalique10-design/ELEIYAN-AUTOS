@@ -127,10 +127,22 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
         return
       }
       const payload = {
-        ...data,
+        title: data.title,
+        make: data.make,
+        model: data.model,
+        year: Number(data.year),
         price: Math.round(Number(data.price) * 100),
         mileage: Math.round(Number(data.mileage)),
-        year: Math.round(Number(data.year)),
+        fuelType: data.fuelType,
+        transmission: data.transmission,
+        bodyType: data.bodyType,
+        location: data.location,
+        condition: data.condition,
+        color: data.color,
+        description: data.description,
+        isFeatured: data.isFeatured || false,
+        video: data.video || undefined,
+        inspectionPdfUrl: data.inspectionPdfUrl || undefined,
         images,
         features,
         gallery360: vehicle?.gallery360 || [],
@@ -145,7 +157,7 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
         toast.error('Please enter a valid mileage')
         return
       }
-      console.log('Submitting vehicle payload:', payload)
+      console.log('Submitting vehicle payload:', JSON.stringify(payload))
       if (vehicle) {
         await updateVehicle(vehicle.id, payload, token)
         toast.success('Vehicle updated')
