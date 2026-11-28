@@ -21,7 +21,7 @@ const vehicleSchema = z.object({
   location: z.enum(['IJEBU_ODE']),
   condition: z.enum(['NEW', 'USED', 'CERTIFIED_PRE_OWNED']),
   color: z.string().min(1),
-  description: z.string().min(10),
+  description: z.string().min(5),
   features: z.array(z.string()).default([]),
   images: z.array(z.string()).default([]),
   video: z.string().optional(),

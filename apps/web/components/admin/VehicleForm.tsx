@@ -32,7 +32,7 @@ const schema = z.object({
   location: z.enum(['IJEBU_ODE']),
   condition: z.enum(['NEW', 'USED', 'CERTIFIED_PRE_OWNED']),
   color: z.string().min(1, 'Colour required'),
-  description: z.string().min(20, 'Description too short'),
+  description: z.string().min(5, 'Description too short'),
   isFeatured: z.boolean().default(false),
   video: z.string().optional(),
   inspectionPdfUrl: z.string().optional(),
@@ -299,6 +299,18 @@ export default function VehicleForm({ vehicle }: VehicleFormProps) {
             placeholder="https://..." {...register('inspectionPdfUrl')} />
         </div>
       </section>
+
+      {/* Validation error summary */}
+      {Object.keys(errors).length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-card p-4">
+          <p className="text-sm font-semibold text-red-700 mb-2">Please fix these errors:</p>
+          <ul className="space-y-1">
+            {Object.entries(errors).map(([field, error]) => (
+              <li key={field} className="text-xs text-red-600">• {field}: {(error as { message?: string })?.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Actions */}
       <div className="flex gap-3 justify-end">
