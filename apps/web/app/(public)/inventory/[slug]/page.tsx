@@ -140,7 +140,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
               <div className="mt-8 bg-white rounded-card shadow-card p-6">
                 <h2 className="font-heading text-xl text-navy mb-4">About this Vehicle</h2>
                 <div className="gold-divider mb-5" aria-hidden="true" />
-                <p className="text-gray-600 leading-relaxed whitespace-pre-line">{vehicle.description}</p>
+                <p className="text-gray-600 leading-relaxed whitespace-pre-line break-words overflow-hidden">{vehicle.description}</p>
 
                 {/* Features */}
                 {vehicle.features.length > 0 && (
