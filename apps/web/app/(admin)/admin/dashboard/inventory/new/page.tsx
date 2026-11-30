@@ -221,7 +221,7 @@ export default function AddVehiclePage() {
             ].map(({label,key,opts}) => (
               <div key={key}>
                 <label className="form-label">{label}</label>
-                <select value={(form as Record<string,string>)[key]} onChange={e => set(key, e.target.value)} className={selectClass}>
+                <select value={form[key as keyof typeof form] as string} onChange={e => set(key, e.target.value)} className={selectClass}>
                   {opts.map(([v,l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </div>
