@@ -9,6 +9,7 @@ import authRoutes from './routes/auth'
 import uploadRoutes from './routes/uploads'
 import newsletterRoutes from './routes/newsletters'
 import paymentRoutes from './routes/payments'
+import analyticsRoutes from './routes/analytics'
 import { errorHandler } from './middleware/errorHandler'
 
 const app = express()
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/uploads', uploadRoutes)
 app.use('/api/newsletters', newsletterRoutes)
 app.use('/api/payments', paymentRoutes)
+app.use('/api/analytics', analyticsRoutes)
 
 // ─── Error handler ────────────────────────────────────────────────────────────
 app.use(errorHandler)
