@@ -19,21 +19,39 @@ export default function AdminInventoryPage() {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const [loading, setLoading] = useState(true)
+
+  // Debounce search — wait 350ms after user stops typing
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 350)
+    return () => clearTimeout(t)
+  }, [searchInput])
 
   const fetchVehicles = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await getVehicles({ search: search || undefined, page, limit: 15 })
-      setVehicles(res.data)
-      setTotal(res.total)
-      setTotalPages(res.totalPages)
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+      const params = new URLSearchParams({
+        limit: '15',
+        page: String(page),
+        includeHidden: 'true', // show ALL vehicles including hidden ones in admin
+      })
+      if (search) params.set('search', search)
+      const res = await fetch(`${API_URL}/api/vehicles?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`Error ${res.status}`)
+      const data = await res.json()
+      setVehicles(data.data)
+      setTotal(data.total)
+      setTotalPages(data.totalPages)
     } catch {
       toast.error('Failed to load vehicles')
     } finally {
       setLoading(false)
     }
-  }, [search, page])
+  }, [search, page, token])
 
   useEffect(() => { fetchVehicles() }, [fetchVehicles])
 
@@ -75,8 +93,8 @@ export default function AdminInventoryPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
         <input
           type="search"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+          value={searchInput}
+          onChange={(e) => { setSearchInput(e.target.value); setPage(1) }}
           placeholder="Search vehicles…"
           className="form-input pl-9"
         />

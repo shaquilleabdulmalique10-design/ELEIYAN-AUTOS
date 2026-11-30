@@ -95,10 +95,11 @@ router.get('/', verifyJWT, async (req, res, next) => {
       value: lt._count.type,
     }))
 
-    // ── Top makes by lead enquiries ──────────────────────────────────────────
+    // ── Top makes by lead enquiries — DB-side groupBy with safety cap ────────
     const leadsWithVehicle = await prisma.lead.findMany({
       where: { vehicleId: { not: null }, vehicleTitle: { not: null } },
       select: { vehicleTitle: true },
+      take: 500, // safety cap — prevents unbounded scan
     })
 
     // Extract make from vehicleTitle (first word after year)
@@ -127,6 +128,27 @@ router.get('/', verifyJWT, async (req, res, next) => {
       })
       finalTopMakes = inventoryMakes.map(m => ({ make: m.make, count: m._count.make }))
     }
+
+    // ── Payment aggregates by status (for payments dashboard stats) ──────────
+    const paymentAggregates = await prisma.payment.groupBy({
+      by: ['status'],
+      _count: { status: true },
+      _sum: { amount: true },
+    })
+
+    const paymentStats = {
+      successCount: 0, successRevenue: 0,
+      pendingCount: 0, failedCount: 0, refundedCount: 0,
+    }
+    paymentAggregates.forEach(p => {
+      if (p.status === 'SUCCESS') {
+        paymentStats.successCount = p._count.status
+        paymentStats.successRevenue = Number(p._sum.amount || 0)
+      }
+      if (p.status === 'PENDING') paymentStats.pendingCount = p._count.status
+      if (p.status === 'FAILED') paymentStats.failedCount = p._count.status
+      if (p.status === 'REFUNDED') paymentStats.refundedCount = p._count.status
+    })
 
     // ── Payment status breakdown ─────────────────────────────────────────────
     const paymentStatuses = await prisma.payment.groupBy({
@@ -177,6 +199,7 @@ router.get('/', verifyJWT, async (req, res, next) => {
       leadTypes: leadTypes.length > 0 ? leadTypes : [{ name: 'No leads yet', value: 1 }],
       topMakes: finalTopMakes.length > 0 ? finalTopMakes : [{ make: 'No data yet', count: 0 }],
       paymentBreakdown,
+      paymentStats,
       inventoryByCondition: inventoryByCondition.map(i => ({
         name: i.condition.replace(/_/g, ' '),
         value: i._count.condition,

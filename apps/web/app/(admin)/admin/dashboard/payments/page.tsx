@@ -25,10 +25,38 @@ export default function AdminPaymentsPage() {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<Payment | null>(null)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  // Real totals from analytics — not page-scoped
+  const [realStats, setRealStats] = useState({ successRevenue: 0, successCount: 0, pendingCount: 0, failedCount: 0 })
+
+  // Debounce search
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 350)
+    return () => clearTimeout(t)
+  }, [searchInput])
+
+  // Fetch real payment totals from analytics
+  useEffect(() => {
+    if (!token) return
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+    fetch(`${API_URL}/api/analytics`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.json())
+      .then(d => {
+        if (d.paymentStats) {
+          setRealStats({
+            successRevenue: d.paymentStats.successRevenue,
+            successCount: d.paymentStats.successCount,
+            pendingCount: d.paymentStats.pendingCount,
+            failedCount: d.paymentStats.failedCount,
+          })
+        }
+      })
+      .catch(() => {}) // fail silently
+  }, [token])
 
   const fetchPayments = useCallback(async () => {
     if (!token) return
@@ -70,7 +98,12 @@ export default function AdminPaymentsPage() {
     finally { setActionLoading(null) }
   }
 
-  const successTotal = payments.filter(p => p.status === 'SUCCESS').reduce((s, p) => s + p.amount, 0)
+  const summaryStats = [
+    { label: 'Total', value: total, Icon: CreditCard, c: 'text-navy bg-navy/10' },
+    { label: 'Revenue', value: formatPrice(realStats.successRevenue), Icon: TrendingUp, c: 'text-green-600 bg-green-50' },
+    { label: 'Pending', value: realStats.pendingCount, Icon: Clock, c: 'text-yellow-600 bg-yellow-50' },
+    { label: 'Failed', value: realStats.failedCount, Icon: XCircle, c: 'text-red-500 bg-red-50' },
+  ]
 
   return (
     <div className="space-y-5">
@@ -84,12 +117,7 @@ export default function AdminPaymentsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        {[
-          { label: 'Total', value: total, Icon: CreditCard, c: 'text-navy bg-navy/10' },
-          { label: 'Revenue', value: formatPrice(successTotal), Icon: TrendingUp, c: 'text-green-600 bg-green-50' },
-          { label: 'Pending', value: payments.filter(p => p.status === 'PENDING').length, Icon: Clock, c: 'text-yellow-600 bg-yellow-50' },
-          { label: 'Failed', value: payments.filter(p => ['FAILED', 'ABANDONED'].includes(p.status)).length, Icon: XCircle, c: 'text-red-500 bg-red-50' },
-        ].map(({ label, value, Icon, c }) => (
+        {summaryStats.map(({ label, value, Icon, c }) => (
           <div key={label} className="bg-white rounded-card shadow-card p-4 flex items-center gap-3">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${c}`}><Icon className="w-4 h-4" /></div>
             <div><p className="font-heading text-lg text-navy leading-none">{value}</p><p className="text-xs text-gray-400 mt-0.5">{label}</p></div>
@@ -101,7 +129,7 @@ export default function AdminPaymentsPage() {
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(1) }} placeholder="Search email, reference…" className="form-input pl-9 w-full" />
+          <input type="search" value={searchInput} onChange={e => { setSearchInput(e.target.value); setPage(1) }} placeholder="Search email, reference…" className="form-input pl-9 w-full" />
         </div>
         <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1) }} className="form-select w-auto">
           <option value="">All Statuses</option>

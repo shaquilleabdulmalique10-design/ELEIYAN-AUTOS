@@ -127,6 +127,8 @@ export default function FilterPanel() {
     bodyTypes.forEach((v) => params.append('bodyType', v))
     locations.forEach((v) => params.append('location', v))
     conditions.forEach((v) => params.append('condition', v))
+    // Always reset to page 1 when filters change
+    params.delete('page')
     router.push(`/inventory?${params.toString()}`)
     setMobileOpen(false)
   }

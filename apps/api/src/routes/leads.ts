@@ -99,8 +99,8 @@ router.get('/', verifyJWT, apiLimiter, async (req, res, next) => {
       ]
     }
 
-    const pageNum = Math.max(1, Number(page))
-    const limitNum = Math.min(100, Number(limit))
+    const pageNum = Math.max(1, parseInt(page) || 1)
+    const limitNum = Math.min(100, parseInt(limit) || 15)
     const skip = (pageNum - 1) * limitNum
 
     const [total, leads] = await Promise.all([

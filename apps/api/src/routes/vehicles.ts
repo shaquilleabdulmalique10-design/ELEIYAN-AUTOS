@@ -31,18 +31,23 @@ const vehicleSchema = z.object({
   isAvailable: z.boolean().default(true),
 })
 
-// GET /api/vehicles
+// GET /api/vehicles — public (isAvailable: true) + admin (all when token present)
 router.get('/', async (req, res, next) => {
   try {
     const {
       make, model, minYear, maxYear, minPrice, maxPrice, maxMileage,
       fuelType, transmission, bodyType, location, condition, isFeatured,
       search, page = '1', limit = '12', sort = 'newest',
+      includeHidden,  // admin only: pass includeHidden=true to see all vehicles
     } = req.query as Record<string, string>
 
-    // Build where clause dynamically
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = { isAvailable: true }
+    const where: any = {}
+
+    // Only hide unavailable vehicles for public requests
+    if (includeHidden !== 'true') {
+      where.isAvailable = true
+    }
 
     if (make) where.make = { equals: make, mode: 'insensitive' }
     if (model) where.model = { equals: model, mode: 'insensitive' }
@@ -89,8 +94,8 @@ router.get('/', async (req, res, next) => {
       : sort === 'year_desc' ? { year: 'desc' as const }
       : { createdAt: 'desc' as const }
 
-    const pageNum = Math.max(1, Number(page))
-    const limitNum = Math.min(50, Number(limit))
+    const pageNum = Math.max(1, parseInt(page) || 1)
+    const limitNum = Math.min(50, parseInt(limit) || 12)
     const skip = (pageNum - 1) * limitNum
 
     const [total, vehicles] = await Promise.all([

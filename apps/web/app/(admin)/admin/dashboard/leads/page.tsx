@@ -28,9 +28,16 @@ export default function AdminLeadsPage() {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [search, setSearch] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [loading, setLoading] = useState(true)
+
+  // Debounce search
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput), 350)
+    return () => clearTimeout(t)
+  }, [searchInput])
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
@@ -107,8 +114,8 @@ export default function AdminLeadsPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
             type="search"
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1) }}
+            value={searchInput}
+            onChange={(e) => { setSearchInput(e.target.value); setPage(1) }}
             placeholder="Search name, email, phone…"
             className="form-input pl-9 w-full"
           />
@@ -122,7 +129,7 @@ export default function AdminLeadsPage() {
           {TYPES.map((t) => <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>)}
         </select>
         {(statusFilter || typeFilter || search) && (
-          <button onClick={() => { setSearch(''); setStatusFilter(''); setTypeFilter(''); setPage(1) }}
+          <button onClick={() => { setSearch(''); setSearchInput(''); setStatusFilter(''); setTypeFilter(''); setPage(1) }}
             className="flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors">
             <X className="w-4 h-4" /> Clear
           </button>

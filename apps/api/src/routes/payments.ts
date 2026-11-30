@@ -110,8 +110,8 @@ router.get('/', verifyJWT, apiLimiter, async (req, res, next) => {
       { customerName: { contains: search, mode: 'insensitive' } },
       { reference: { contains: search, mode: 'insensitive' } },
     ]
-    const pageNum = Math.max(1, Number(page))
-    const limitNum = Math.min(100, Number(limit))
+    const pageNum = Math.max(1, parseInt(page) || 1)
+    const limitNum = Math.min(100, parseInt(limit) || 20)
     const [total, payments] = await Promise.all([
       prisma.payment.count({ where }),
       prisma.payment.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (pageNum - 1) * limitNum, take: limitNum }),
