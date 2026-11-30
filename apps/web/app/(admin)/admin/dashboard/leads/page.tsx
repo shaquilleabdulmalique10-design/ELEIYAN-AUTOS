@@ -38,16 +38,22 @@ export default function AdminLeadsPage() {
     if (!token) return
     setLoading(true)
     try {
-      const params: Record<string, string> = { page: String(page), limit: '15', sort: 'newest' }
-      if (search) params.search = search
-      if (statusFilter) params.status = statusFilter
-      if (typeFilter) params.type = typeFilter
-      const res = await getLeads(params, token)
-      setLeads(res.data)
-      setTotal(res.total)
-      setTotalPages(res.totalPages)
-    } catch {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+      const params = new URLSearchParams({ page: String(page), limit: '15', sort: 'newest' })
+      if (search) params.set('search', search)
+      if (statusFilter) params.set('status', statusFilter)
+      if (typeFilter) params.set('type', typeFilter)
+      const res = await fetch(`${API_URL}/api/leads?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      if (!res.ok) throw new Error(`Error ${res.status}`)
+      const data = await res.json()
+      setLeads(data.data)
+      setTotal(data.total)
+      setTotalPages(data.totalPages)
+    } catch (err) {
       toast.error('Failed to load leads')
+      console.error(err)
     } finally {
       setLoading(false)
     }
@@ -58,14 +64,25 @@ export default function AdminLeadsPage() {
   const handleStatusChange = async (leadId: string, newStatus: string) => {
     setUpdatingId(leadId)
     try {
-      await updateLeadStatus(leadId, newStatus, token)
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+      const res = await fetch(`${API_URL}/api/leads/${leadId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || `Error ${res.status}`)
       toast.success('Status updated')
       fetchLeads()
       if (selectedLead?.id === leadId) {
         setSelectedLead((prev) => prev ? { ...prev, status: newStatus as Lead['status'] } : null)
       }
-    } catch {
-      toast.error('Failed to update status')
+    } catch (err) {
+      toast.error((err as Error).message || 'Failed to update status')
+      console.error('Lead update error:', err)
     } finally {
       setUpdatingId(null)
     }
