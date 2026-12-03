@@ -57,15 +57,28 @@ export default function AdminInventoryPage() {
 
   const handleToggleAvailability = async (vehicle: VehicleListItem) => {
     try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
       if (!vehicle.isAvailable) {
-        await updateVehicle(vehicle.id, { isAvailable: true }, token)
+        // Restore — set isAvailable back to true
+        const res = await fetch(`${API_URL}/api/vehicles/${vehicle.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ isAvailable: true }),
+        })
+        if (!res.ok) throw new Error('Failed to restore')
+        toast.success('Vehicle restored and visible on site')
       } else {
-        await deleteVehicle(vehicle.id, token)
+        // Hide — soft delete
+        const res = await fetch(`${API_URL}/api/vehicles/${vehicle.id}`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!res.ok) throw new Error('Failed to hide')
+        toast.success('Vehicle hidden from site')
       }
-      toast.success(`Vehicle ${vehicle.isAvailable ? 'hidden' : 'restored'}`)
       fetchVehicles()
-    } catch {
-      toast.error('Action failed')
+    } catch (err) {
+      toast.error((err as Error).message || 'Action failed')
     }
   }
 
