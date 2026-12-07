@@ -106,6 +106,10 @@ export default function EditVehiclePage() {
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
+    if (!token) {
+      toast.error('Session expired — please sign out and sign back in')
+      return
+    }
     setUploading(true)
     for (const file of files) {
       try {
@@ -117,7 +121,7 @@ export default function EditVehiclePage() {
           body: fd,
         })
         const data = await res.json()
-        if (!res.ok) throw new Error(data.message || 'Upload failed')
+        if (!res.ok) throw new Error(data.message || `Upload failed (${res.status})`)
         setImages(prev => [...prev, data.fileUrl || data.url])
         toast.success('Image uploaded')
       } catch (err) {
@@ -204,6 +208,19 @@ export default function EditVehiclePage() {
           <div className="w-10 h-10 border-2 border-gold/30 border-t-gold rounded-full animate-spin mx-auto mb-3" />
           <p className="text-gray-400 text-sm">Loading vehicle…</p>
         </div>
+      </div>
+    )
+  }
+
+  if (!token) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mb-4">
+          <span className="text-2xl">🔒</span>
+        </div>
+        <h2 className="font-heading text-lg text-navy mb-2">Session Expired</h2>
+        <p className="text-gray-400 text-sm mb-4">Please sign out and sign back in to continue.</p>
+        <Link href="/admin/login" className="btn-primary text-sm">Sign In Again</Link>
       </div>
     )
   }

@@ -52,6 +52,10 @@ export default function AddVehiclePage() {
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     if (!files.length) return
+    if (!token) {
+      toast.error('Session expired — please sign out and sign back in')
+      return
+    }
     setUploading(true)
     for (const file of files) {
       try {
